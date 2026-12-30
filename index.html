@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<title>RosetteLab · 应变花与平面应力</title>
+<script defer src="rosette.js"></script><script defer src="render.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <h1><svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true">
+    <g fill="none" stroke="#bda3ff" stroke-width="2.3">
+      <ellipse cx="21" cy="21" rx="19" ry="6"/><ellipse cx="21" cy="21" rx="19" ry="6" transform="rotate(60 21 21)"/>
+      <ellipse cx="21" cy="21" rx="19" ry="6" transform="rotate(-60 21 21)"/>
+    </g><circle cx="21" cy="21" r="3" fill="white"/>
+  </svg>RosetteLab</h1>
+  <div class="row"><button id="sample">查看模拟时序</button><button id="upload">导入 CSV</button><button id="save" class="primary">导出应力图 ↓</button></div>
+  <input hidden type="file" id="file" accept=".csv,text/csv">
+</div></header>
+<main class="wrap">
+  <div class="row title"><div><h2>应变花与平面应力</h2><p>用 A、B、C 片反算应力，再用 D 片独立核对。</p></div>
+    <nav aria-label="单点模拟算例">
+      <button data-case="0">矩形应变花</button><button data-case="1">等角应变花</button>
+      <button data-case="2">纯剪切</button><button data-case="3">等双向拉伸</button><button data-case="4">方向集中</button>
+    </nav>
+  </div>
+  <p id="fileError" role="alert" hidden></p>
+  <div class="layout">
+    <aside>
+      <section>
+        <div class="row"><h3>方向与读数</h3><button class="link" id="reset">重置</button></div>
+        <form id="inputs">
+          <div class="grid channels"><span>通道</span><span>角度 / °</span><span>读数 / με</span></div>
+          <div id="channels"></div>
+          <p id="source"></p>
+          <hr>
+          <h3>材料与测量</h3>
+          <label>弹性模量 E / GPa <input type="number" id="E" min="0.01" max="1200" step="any" required></label>
+          <label>泊松比 ν <input type="number" id="nu" step="any" required></label>
+          <label>每片误差限 / με <input type="number" id="tolerance" min="0" max="5000" step="any" required></label>
+        </form>
+        <p id="invalid" role="alert" hidden></p>
+      </section>
+      <section id="checks">
+        <div class="row"><h3>D 片核对</h3><b id="badge"></b></div>
+        <dl id="control"></dl>
+        <p id="reason"></p>
+      </section>
+      <section>
+        <h3>批量计算</h3>
+        <p>导入后按当前方向和材料参数解算。时间以秒计，D 列允许空值。所有数据均留在本机。</p>
+        <a href="sample-load.csv" download>下载模拟样例 CSV ↓</a>
+      </section>
+    </aside>
+    <article id="workspace">
+      <section class="history" id="timeline" hidden>
+        <div class="row"><h3 id="fileName"></h3><button id="leave">取当前点单独分析</button></div>
+        <div class="row"><span id="labels"></span><button id="export">导出全部结果 CSV ↓</button></div>
+        <div class="scroll"><div id="trend"></div></div>
+        <div class="row"><label for="index" id="time"></label>
+          <input type="range" id="index" step="1" min="0" aria-label="采样行">
+          <button id="peak">等效应力峰值</button><button id="worst">最大残差</button>
+        </div>
+      </section>
+      <section class="visual">
+        <div id="metrics"></div>
+        <div class="scroll"><div id="diagram"></div></div>
+        <div class="inspect">
+          <div class="row"><label for="angle">截面法线 <output id="currentAngle"></output></label>
+            <input type="range" min="-90" max="90" step="any" id="angle">
+            <button id="axis">x 方向</button><button id="major">大主应力</button><button id="shear">面内最大剪应力</button>
+          </div>
+          <div id="resolved"></div>
+        </div>
+      </section>
+      <section>
+        <div class="row"><h3>分量与测量误差</h3><span id="condition"></span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>分量</th><th>应变 / με</th><th>应力 / MPa</th><th>误差限 / MPa</th></tr></thead>
+          <tbody id="tensor"></tbody>
+        </table></div>
+        <p id="uncertainty"></p>
+        <p id="warning" role="status" hidden></p>
+      </section>
+      <section>
+        <h3>如何理解结果</h3>
+        <p>角度从 +x 轴逆时针量取。图中红线表示截面外法线，莫尔圆的剪应力正轴向上。法线逆时针转 θ，圆上对应点顺时针转 2θ。图中应变片分开摆放以标识方向，假设它们处在同一均匀应变区。</p>
+        <p>假设各向同性、小应变、线弹性、平面应力，厚度方向应力为零。输入应已完成零点和温度修正。误差限只考虑各读数在指定范围内变化，未计安装角误差、材料参数偏差、温度漂移和应变梯度。结果不用于实际结构放行。</p>
+      </section>
+    </article>
+  </div>
+  <noscript>请启用 JavaScript 运行本地计算。</noscript>
+</main>
+</body>
+</html>
