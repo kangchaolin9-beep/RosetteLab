@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const R=require('./rosette');
+const S=require('./shaft');
 const near=(x,y,tol=1e-8)=>assert.ok(Math.abs(x-y)<=tol,`${x} differs from ${y}`);
 test('rectangular gauges recover engineering shear and plane stress',()=>{
   const a=R.analyze();
@@ -136,4 +137,28 @@ test('history pointer mapping follows elapsed time including unequal intervals',
     const x=Number(svg.match(/<line x1="([^"]+)" y1="16"/)[1]);
     near(V.timeFraction(x/w,compact),.2);
   }
+});
+test('TorqueLine positions round-trip through a rectangular rosette and a free D channel',()=>{
+  const shaft=S.parse('\uFEFF'+S.example().replaceAll('\n','\r\n'));
+  for(const s of shaft)for(const nu of [-.2,.15,.3,.49]){
+    const a=R.analyze(S.toInputs(s,nu));
+    near(a.tau,s.tau);near(a.gamma,s.gamma);near(a.pred,-s.gamma/2);
+    near(a.sx,0);near(a.sy,0);near(a.vm,Math.sqrt(3)*Math.abs(s.tau));
+    assert.equal(a.flagged,null);
+  }
+  near(shaft[2].tau,30.180492912);near(shaft[2].gamma/2,188.628080702);
+  assert.ok(S.csv(shaft,.3).trimEnd().split('\n').every(row=>row.split(',').length===11));
+});
+test('negative internal torque reverses the ±45 degree gauge signals',()=>{
+  const negative=S.parse(S.example().replace('160,30.180492912','-160,-30.180492912'))[2];
+  const a=R.analyze(S.toInputs(negative,.3));
+  near(a.theta,-45);near(a.tau,-30.180492912);
+  assert.ok(a.values[1]<0&&a.pred>0);
+});
+test('mixed units, duplicate sections and singular shafts are rejected',()=>{
+  for(const text of [S.example().replace('160,30.18','16,30.18'),S.example().replace('2,36,','1,36,'),
+    S.example().replace('42,18','42,42'),S.example().replace('80,210','NaN,210'),R.example()])
+    assert.throws(()=>S.parse(text));
+  assert.throws(()=>S.toInputs(S.parse(S.example())[0],.5));
+  assert.throws(()=>S.toInputs({G:80,gamma:150000},.3));
 });

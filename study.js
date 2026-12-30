@@ -3,6 +3,9 @@ const fs=require('node:fs'),path=require('node:path');
 const R=require('./rosette'),plot=require('./render');
 function save(file,text){fs.writeFileSync(path.join(__dirname,file),text.trimEnd()+'\n')}
 const batch=R.series(R.parse(R.example()));
+const Shaft=require('./shaft');
+save('shaft-input.csv',Shaft.example());
+save('shaft-readings.csv',Shaft.csv(Shaft.parse(Shaft.example()),R.defaults.nu));
 save('sample-load.csv',R.example());
 save('results.csv',R.seriesCsv(batch));
 save('stress.svg',plot.sheet(R.analyze(),0));

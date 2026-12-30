@@ -75,6 +75,10 @@ th:first-child,td:first-child{text-align:left}
 tbody tr:last-child td{border:0}
 .history .row+.row{margin-top:9px}
 #fileName{font-size:16px;overflow-wrap:anywhere}
+.shaftRow{margin-top:12px;justify-content:flex-start}
+#segment{border:1px solid #d2cde0;padding:6px 8px;border-radius:6px;color:inherit;font:inherit}
+#shaftPreview{padding:10px 12px;border-radius:7px;background:var(--pale);color:var(--ink)}
+#shaftTitle{overflow-wrap:anywhere}
 #labels,#time{font-size:14px;color:var(--mid)}
 #time{min-width:100px}
 #trend{cursor:pointer}

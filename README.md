@@ -43,6 +43,16 @@ time_s,A_ue,B_ue,C_ue,D_ue
 0.1,535,470,-115,
 ```
 
+## 联动 TorqueLine 检查圆轴纯扭转
+
+在 [TorqueLine](https://github.com/kangchaolin9-beep/TorqueLine) 中导出分段 CSV，再在“从圆轴扭矩合成应变”中导入。默认 [轴段样例](shaft-input.csv) 取自 TorqueLine 的多级取力示例，保留段号、内外径、剪切模量、内扭矩和外缘切应力。程序按尺寸和内扭矩重新求一次外缘应力，检查表中单位和符号是否一致。
+
+从轴向定义 x，按正扭转的圆周切向定义 y。取一小块远离台阶和载荷作用点的外圆表面。按圆轴扭转模型，`J = π(D⁴ − d⁴)/32`，`τxy = 1000 T(D/2)/J`，`γxy = 1000 τxy/G`。直径用 mm、内扭矩用 N·m、应力用 MPa、剪切模量用 GPa、应变用 με。参考 [伊利诺伊大学圆轴扭转讲义](https://mechref.engr.illinois.edu/sol/torsion.html)。
+
+1. 保持泊松比 0.30，选择 S3。外径 30 mm、内径 0、内扭矩 160 N·m、剪切模量 80 GPa。按各向同性关系 `E = 2G(1 + ν)`，得到 E = 208 GPa。
+2. 点击“代入矩形应变花”。纯剪切下 A、C 两片为零，B 片为 γxy 的一半，约 188.628 με。反算得 τxy 约 30.1805 MPa，与 [TorqueLine 分段表](https://github.com/kangchaolin9-beep/TorqueLine/blob/main/segments.csv) 的第三段一致。若输入负扭矩，B 片读数与主方向都换号。
+3. D 片理论预测为 −188.628 με。页面保持 D 空白，以便另填独立读数。导出的 [各段模拟表](shaft-readings.csv) 将 D 标为预测值。正算和反算来自同一个理想模型，只能检查实现的一致性，不能证明现场测量准确。
+
 ## 计算原理
 
 1. **方向方程。** 角度 α 从 x 轴逆时针量取。`ε(α) = εx cos²α + εy sin²α + γxy sinα cosα`。γxy 是工程剪应变，等于张量剪应变的两倍。把前三片的系数排成矩阵 M，以带列内选主元的消元求逆。参见 [UC Davis 应力与应变讲义](https://sokocalo.engr.ucdavis.edu/~jeremic/Classes/ENG104/Key_formulas_stress_and_strain.pdf#page=9) 和 [华盛顿大学应变花公式](https://courses.washington.edu/mengr556/Rosette_Eqs.pdf)。

@@ -13,6 +13,7 @@
   const buttons=document.querySelectorAll('[data-case]');
   const ids=[0,1,2,3];
   let current=null,angle=0,records=null,batch=null,index=0,serial=0;
+  let shaft=[],shaftRequest=0;
   $('channels').innerHTML=ids.map(i=>{
     const id='ABCD'[i];
     return `<div class="grid"><b>${id}</b>
@@ -105,6 +106,54 @@
     $('source').textContent='模拟算例 · D 片可选，仅供交叉核对。';
     update();
   }
+  function shaftError(msg){
+    $('shaftError').hidden=!msg;$('shaftError').textContent=msg;
+  }
+  function selectSection(){
+    const s=shaft[$('segment').selectedIndex];
+    $('shaftPreview').textContent='内扭矩 '+n(s.T)+' N·m，外缘切应力 '+n(s.tau,4)+
+      ' MPa。对应工程剪应变 '+n(s.gamma,3)+' με，45° 片读数 '+n(s.gamma/2,3)+' με。';
+  }
+  function setShaft(items,name){
+    shaftRequest++;shaft=items;shaftError('');
+    $('shaftTitle').textContent=name+' · '+items.length+' 段，默认选中绝对切应力最大的轴段。';
+    $('segment').replaceChildren(...items.map(s=>new Option('S'+s.segment+' · 外径 '+n(s.D)+' mm',s.segment)));
+    $('segment').selectedIndex=items.reduce((i,s,j)=>Math.abs(s.tau)>Math.abs(items[i].tau)?j:i,0);
+    selectSection();
+  }
+  function exampleShaft(){setShaft(ShaftReadings.parse(ShaftReadings.example()),'示例圆轴')}
+  $('shaftExample').onclick=exampleShaft;
+  $('segment').onchange=()=>{shaftError('');selectSection()};
+  $('shaftOpen').onclick=()=>$('shaftFile').click();
+  $('shaftFile').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    const ticket=++shaftRequest;e.target.value='';
+    try{
+      if(file.size>65536)throw Error('轴段文件大小上限为 64 KiB。');
+      const rows=ShaftReadings.parse(await file.text());
+      if(ticket===shaftRequest)setShaft(rows,file.name);
+    }catch(err){
+      if(ticket===shaftRequest)shaftError(err.message+' 本次未替换原轴段。');
+    }
+  };
+  $('shaftUse').onclick=()=>{
+    try{
+      const s=shaft[$('segment').selectedIndex];
+      const opt=ShaftReadings.toInputs(s,$('nu').valueAsNumber);
+      serial++;records=null;batch=null;angle=0;
+      ids.forEach(i=>$('a'+i).value=opt.angles[i]);setValues(opt.values);
+      $('E').value=Number(opt.E.toPrecision(14));
+      $('source').textContent='S'+s.segment+' 外缘模拟读数 · G = '+n(s.G)+' GPa。D 未参与合成。';
+      mark(-1);clearError();shaftError('');update();
+      $('inputs').scrollIntoView({block:'start'});
+    }catch(err){shaftError(err.message)}
+  };
+  $('shaftCsv').onclick=()=>{
+    try{
+      download(ShaftReadings.csv(shaft,$('nu').valueAsNumber),'text/csv;charset=utf-8','shaft-readings.csv');
+      shaftError('');
+    }catch(err){shaftError(err.message)}
+  };
   function load(data,name){
     serial++;records=data;index=0;mark(-1);clearError();
     $('fileName').textContent=name;
@@ -127,7 +176,7 @@
   };
   $('inputs').onsubmit=e=>e.preventDefault();
   buttons.forEach(b=>b.onclick=()=>choose(Number(b.dataset.case)));
-  $('reset').onclick=()=>choose(0);
+  $('reset').onclick=()=>{exampleShaft();choose(0)};
   $('angle').oninput=e=>setAngle(e.target.valueAsNumber);
   $('axis').onclick=()=>setAngle(0);
   $('major').onclick=()=>setAngle(current.theta);
@@ -160,5 +209,6 @@
   $('save').onclick=()=>download(P.sheet(current,angle)+'\n','image/svg+xml','stress.svg');
   $('export').onclick=()=>download(R.seriesCsv(batch),'text/csv;charset=utf-8','results.csv');
   narrow.addEventListener('change',()=>{if(current)show()});
+  exampleShaft();
   choose(0);
 })();

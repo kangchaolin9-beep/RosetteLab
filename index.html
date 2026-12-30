@@ -4,7 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
 <title>RosetteLab · 应变花与平面应力</title>
-<script defer src="rosette.js"></script><script defer src="render.js"></script><script defer src="app.js"></script>
+<script defer src="rosette.js"></script><script defer src="shaft.js"></script>
+<script defer src="render.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header><div class="wrap row">
@@ -81,6 +82,20 @@
         </table></div>
         <p id="uncertainty"></p>
         <p id="warning" role="status" hidden></p>
+      </section>
+      <section>
+        <div class="row"><h3>从圆轴扭矩合成应变</h3><button id="shaftOpen">导入 TorqueLine CSV</button></div>
+        <input id="shaftFile" type="file" accept=".csv,text/csv" hidden>
+        <p id="shaftTitle"></p>
+        <p role="alert" id="shaftError" hidden></p>
+        <div class="row shaftRow">
+          <label>轴段 <select id="segment"></select></label><button id="shaftExample">示例圆轴</button>
+        </div>
+        <p id="shaftPreview"></p>
+        <div class="row shaftRow">
+          <button id="shaftUse">代入矩形应变花</button><button id="shaftCsv">导出各段模拟读数 ↓</button>
+        </div>
+        <p>以轴向为 x、正扭转切向为 y。这里按外缘纯剪切合成 A、B、C 读数。代入会替换当前数据，保留泊松比，按 G 换算 E。D 保持空白供独立读数使用。</p>
       </section>
       <section>
         <h3>如何理解结果</h3>
